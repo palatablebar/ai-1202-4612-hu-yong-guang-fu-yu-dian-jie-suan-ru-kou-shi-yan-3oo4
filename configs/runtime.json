@@ -1,0 +1,68 @@
+{
+  "service": "solarrebate",
+  "title": "户用光伏余电结算入口实验",
+  "actor": "电网分布式能源产品运营",
+  "mode": "experiment",
+  "http": {
+    "host": "0.0.0.0",
+    "port": 18251,
+    "endpoint": "/api/v1/rebates"
+  },
+  "storage": {
+    "engine": "sqlite3-wal",
+    "env_var": "SOLARREBATE_DB_PATH",
+    "default_path": "data/solarrebate_ledger.sqlite3"
+  },
+  "domain_schema": {
+    "zone_field": "grid_county",
+    "metric_name": "settle_error_rate",
+    "metric_unit": "ratio",
+    "alt_unit": "pct",
+    "alt_scale": 0.01,
+    "result_field": "settlement_guides"
+  },
+  "modules": [
+    {
+      "id": "M1",
+      "package": "grid_query",
+      "title": "结算账单问询规整",
+      "entry": "lexicon"
+    },
+    {
+      "id": "M2",
+      "package": "tariff_catalog",
+      "title": "结算方案目录增量",
+      "entry": "stage/publish/restore"
+    },
+    {
+      "id": "M3",
+      "package": "eligibility_fence",
+      "title": "并网资格与停办拦截",
+      "entry": "restrictions"
+    },
+    {
+      "id": "M4",
+      "package": "plan_recall",
+      "title": "电价条文与县域召回",
+      "entry": "rebates"
+    },
+    {
+      "id": "M5",
+      "package": "bucket_health",
+      "title": "分桶健康与失衡监测",
+      "entry": "telemetry"
+    },
+    {
+      "id": "M6",
+      "package": "traffic_splitter",
+      "title": "正交互斥分流与降级",
+      "entry": "rebates"
+    },
+    {
+      "id": "M7",
+      "package": "experiment_audit",
+      "title": "实验归因与回执核对",
+      "entry": "receipt/feedback"
+    }
+  ]
+}

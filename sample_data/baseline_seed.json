@@ -1,0 +1,196 @@
+{
+  "service": "solarrebate",
+  "domain_label": "户用光伏余电结算",
+  "seeded_at": "2026-12-01T00:00:00Z",
+  "lexicon": [
+    {
+      "rule_id": "G-01",
+      "source": "屋顶卖电核对",
+      "canonical": "户用分布式光伏余电上网结算",
+      "priority": 24,
+      "equiv_group": "solar-surplus",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    },
+    {
+      "rule_id": "G-02",
+      "source": "屋顶卖电核对",
+      "canonical": "工商业峰谷电费查询",
+      "priority": 5,
+      "equiv_group": "solar-ci",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    },
+    {
+      "rule_id": "G-03",
+      "source": "农光并网补差",
+      "canonical": "农网低压并网脱硫煤基准价核对",
+      "priority": 19,
+      "equiv_group": "solar-rural",
+      "eff_start": "2026-01-01T00:00:00Z",
+      "eff_end": "2027-01-01T00:00:00Z"
+    }
+  ],
+  "items": [
+    {
+      "item_id": "SLR-1201",
+      "title": "户用分布式光伏余电上网结算 标准电表核对页",
+      "zone": "鲁南农网",
+      "code": "PV-SET-CTRL",
+      "tags": [
+        "户用分布式光伏余电上网结算",
+        "对照组",
+        "电表",
+        "余电"
+      ],
+      "base_metric": 0.008,
+      "base_score": 0.91,
+      "exposure_pos": 1,
+      "is_new": false,
+      "arm": "control",
+      "layer": "rebate_flow",
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "SLR-1202",
+      "title": "户用分布式光伏余电上网结算 分月账单向导页",
+      "zone": "鲁南农网",
+      "code": "PV-SET-TRT",
+      "tags": [
+        "户用分布式光伏余电上网结算",
+        "实验组",
+        "账单",
+        "余电"
+      ],
+      "base_metric": 0.011,
+      "base_score": 0.93,
+      "exposure_pos": 2,
+      "is_new": true,
+      "arm": "treatment",
+      "layer": "rebate_flow",
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "SLR-1203",
+      "title": "农网低压并网脱硫煤基准价核对 自助计算页",
+      "zone": "冀中农网",
+      "code": "PV-RUR-CTRL",
+      "tags": [
+        "农网低压并网脱硫煤基准价核对",
+        "对照组",
+        "农网"
+      ],
+      "base_metric": 0.01,
+      "base_score": 0.86,
+      "exposure_pos": 3,
+      "is_new": false,
+      "arm": "control",
+      "layer": "rebate_flow",
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "SLR-1204",
+      "title": "户用分布式光伏余电上网结算 停办补贴旧入口",
+      "zone": "鲁南农网",
+      "code": "PV-STOP",
+      "tags": [
+        "户用分布式光伏余电上网结算",
+        "停办"
+      ],
+      "base_metric": 0.05,
+      "base_score": 0.97,
+      "exposure_pos": 1,
+      "is_new": false,
+      "arm": "treatment",
+      "layer": "rebate_flow",
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "SLR-1205",
+      "title": "户用分布式光伏余电上网结算 逆变器抄表直连页",
+      "zone": "苏北农网",
+      "code": "PV-INV-TRT",
+      "tags": [
+        "户用分布式光伏余电上网结算",
+        "实验组",
+        "逆变器"
+      ],
+      "base_metric": 0.012,
+      "base_score": 0.85,
+      "exposure_pos": 4,
+      "is_new": true,
+      "arm": "treatment",
+      "layer": "rebate_flow",
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    }
+  ],
+  "restrictions": [
+    {
+      "item_id": "SLR-1204",
+      "reason": "SUBSIDY_PROGRAM_DISCONTINUED",
+      "win_start": "2026-01-01T00:00:00Z",
+      "win_end": "2027-01-01T00:00:00Z",
+      "suspended": true
+    }
+  ],
+  "telemetry": [
+    {
+      "item_id": "SLR-1201",
+      "value": 0.008,
+      "unit": "ratio",
+      "schema_ver": "v2",
+      "sampled_at": "2026-12-01T07:00:00Z",
+      "ingested_at": "2026-12-01T07:03:00Z",
+      "arm": "control",
+      "exposures": 600,
+      "failures": 5
+    },
+    {
+      "item_id": "SLR-1202",
+      "value": 1.1,
+      "unit": "pct",
+      "schema_ver": "v1",
+      "sampled_at": "2026-12-01T07:10:00Z",
+      "ingested_at": "2026-12-01T07:13:00Z",
+      "arm": "treatment",
+      "exposures": 594,
+      "failures": 7
+    },
+    {
+      "item_id": "SLR-1202",
+      "value": 0.18,
+      "unit": "ratio",
+      "schema_ver": "v2",
+      "sampled_at": "2026-12-02T19:00:00Z",
+      "ingested_at": "2026-12-02T19:02:00Z",
+      "arm": "treatment",
+      "exposures": 1100,
+      "failures": 190
+    }
+  ],
+  "queries": {
+    "normal": {
+      "text": "屋顶卖电核对 余电",
+      "at": "2026-12-02T10:00:00Z",
+      "zone": "鲁南农网",
+      "subject_id": "meter-7041"
+    },
+    "dirty": {
+      "text": "屋顶卖电核对́ 鲁南",
+      "at": "2026-12-02T10:00:00Z",
+      "zone": "",
+      "subject_id": "meter-7099"
+    },
+    "zero": {
+      "text": "核电站并网调度协议",
+      "at": "2026-12-02T10:00:00Z",
+      "zone": "",
+      "subject_id": "meter-0001"
+    }
+  }
+}

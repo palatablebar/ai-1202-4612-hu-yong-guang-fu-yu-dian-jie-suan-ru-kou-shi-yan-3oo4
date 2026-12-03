@@ -1,0 +1,23 @@
+services:
+  solarrebate-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${SOLARREBATE_PORT:-18251}:18251"
+    environment:
+      SOLARREBATE_DB_PATH: /app/data/solarrebate_ledger.sqlite3
+      SOLARREBATE_PORT: "18251"
+      PYTHONPATH: /app/src
+    volumes:
+      - solarrebate_data:/app/data
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; r = urllib.request.urlopen('http://127.0.0.1:18251/healthz', timeout=2); assert r.status == 200"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 3s
+    restart: unless-stopped
+
+volumes:
+  solarrebate_data:

@@ -1,0 +1,76 @@
+{
+  "service": "solarrebate",
+  "dirty_batch_id": "slr-dirty-batch-01",
+  "valid_batch_id": "slr-valid-batch-01",
+  "normal_query": {
+    "text": "屋顶卖电核对 余电",
+    "at": "2026-12-02T10:00:00Z",
+    "zone": "鲁南农网",
+    "subject_id": "meter-7041"
+  },
+  "dirty_query": {
+    "text": "屋顶卖电核对́ 鲁南",
+    "at": "2026-12-02T10:00:00Z",
+    "zone": "",
+    "subject_id": "meter-7099"
+  },
+  "zero_query": {
+    "text": "核电站并网调度协议",
+    "at": "2026-12-02T10:00:00Z",
+    "zone": "",
+    "subject_id": "meter-0001"
+  },
+  "stage_valid_rows": [
+    {
+      "item_id": "SLR-1206",
+      "title": "户用分布式光伏余电上网结算 语音播报账单页",
+      "zone": "鲁南农网",
+      "code": "PV-VOICE-CTRL",
+      "tags": [
+        "户用分布式光伏余电上网结算",
+        "语音",
+        "对照组",
+        "余电"
+      ],
+      "base_metric": 0.007,
+      "base_score": 0.9,
+      "exposure_pos": 2,
+      "is_new": true,
+      "arm": "control",
+      "layer": "rebate_flow",
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    }
+  ],
+  "stage_rows": [
+    {
+      "item_id": "SLR-1206",
+      "title": "户用分布式光伏余电上网结算 语音播报账单页",
+      "zone": "鲁南农网",
+      "code": "PV-VOICE-CTRL",
+      "tags": [
+        "户用分布式光伏余电上网结算",
+        "语音",
+        "对照组",
+        "余电"
+      ],
+      "base_metric": 0.007,
+      "base_score": 0.9,
+      "exposure_pos": 2,
+      "is_new": true,
+      "arm": "control",
+      "layer": "rebate_flow",
+      "window_start": "2026-01-01T00:00:00Z",
+      "window_end": "2027-06-01T00:00:00Z"
+    },
+    {
+      "item_id": "SLR-BAD",
+      "title": "缺费率坏方案",
+      "zone": "",
+      "code": "",
+      "tags": [],
+      "base_metric": -0.2,
+      "base_score": 0.1
+    }
+  ]
+}
