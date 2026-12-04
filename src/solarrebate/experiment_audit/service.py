@@ -1,7 +1,8 @@
 import json
 import sqlite3
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Tuple
 
 from solarrebate.grid_query.contracts import TariffGuideParsedQuery
 from solarrebate.eligibility_fence.contracts import TariffGuideVisibilitySnapshot
@@ -19,6 +20,10 @@ class TariffGuideStaleReceiptError(RuntimeError):
     def __init__(self, slr_chk: TariffGuideReceiptCheck) -> None:
         super().__init__(slr_chk.slr_block_reason)
         self.slr_check = slr_chk
+
+
+def _slr_now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
 class TariffGuideAuditService:
@@ -109,15 +114,43 @@ class TariffGuideAuditService:
             slr_feedback_cnt=int(slr_row[7]),
         )
 
-    def verify_slr_receipt(self, slr_receipt_id: str) -> TariffGuideReceiptCheck:
+    def _slr_suspended_plan_ids(self, slr_iids: Tuple[str, ...], slr_now: str) -> Tuple[str, ...]:
+        """查询在核验时刻已处于生效停办窗口内的回执引用方案（左闭右开）。"""
+        if not slr_iids:
+            return ()
+        slr_marks = ",".join("?" for _ in slr_iids)
+        slr_rows = self._slr_conn.execute(
+            "SELECT DISTINCT plan_id FROM slr_restriction_rules "
+            f"WHERE slr_is_blocked = 1 AND slr_win_start <= ? AND ? < slr_win_end AND plan_id IN ({slr_marks}) "
+            "ORDER BY plan_id ASC",
+            (slr_now, slr_now, *slr_iids),
+        ).fetchall()
+        return tuple(str(r[0]) for r in slr_rows)
+
+    def verify_slr_receipt(self, slr_receipt_id: str, slr_at: Optional[str] = None) -> TariffGuideReceiptCheck:
         slr_slip = self.load_slr_receipt(slr_receipt_id)
         if slr_slip is None:
             return TariffGuideReceiptCheck(slr_receipt_id=slr_receipt_id, slr_valid=False, slr_block_reason="SLR_RECEIPT_NOT_FOUND")
         slr_live = self.read_slr_editions()
-        return slr_compare_editions(slr_receipt_id, slr_slip.slr_editions, slr_live)
+        slr_chk = slr_compare_editions(slr_receipt_id, slr_slip.slr_editions, slr_live)
+        if not slr_chk.slr_valid:
+            return slr_chk
+        slr_now = (slr_at or "").strip() or _slr_now_iso()
+        slr_susp = self._slr_suspended_plan_ids(slr_slip.slr_item_ids, slr_now)
+        if slr_susp:
+            return TariffGuideReceiptCheck(
+                slr_receipt_id=slr_receipt_id,
+                slr_valid=False,
+                slr_block_reason="SLR_RECEIPT_PLAN_SUSPENDED",
+                slr_mismatched=(),
+                slr_bound_ed=slr_chk.slr_bound_ed,
+                slr_live_ed=slr_chk.slr_live_ed,
+                slr_suspended=slr_susp,
+            )
+        return slr_chk
 
     def submit_slr_feedback(self, slr_receipt_id: str, slr_note: str, slr_at: str) -> Dict[str, Any]:
-        slr_chk = self.verify_slr_receipt(slr_receipt_id)
+        slr_chk = self.verify_slr_receipt(slr_receipt_id, slr_at=slr_at)
         if not slr_chk.slr_valid:
             raise TariffGuideStaleReceiptError(slr_chk)
         with self._slr_conn:

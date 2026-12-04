@@ -38,6 +38,7 @@ class TariffGuideResolvedSignal:
     slr_schema_ver: str
     slr_fb_reason: str = ""
     slr_decay: float = 1.0
+    slr_exposures: int = 0
 
     def serialize_slr_signal(self) -> Dict[str, Any]:
         return {
@@ -49,6 +50,7 @@ class TariffGuideResolvedSignal:
             "schema_ver": self.slr_schema_ver,
             "fallback_reason": self.slr_fb_reason,
             "decay_factor": round(self.slr_decay, 6),
+            "exposures": self.slr_exposures,
         }
 
 

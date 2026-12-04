@@ -157,7 +157,8 @@ class TariffGuideRequestHandler(BaseHTTPRequestHandler):
         if route.startswith("/api/v1/receipts/"):
             rid = urllib.parse.unquote(route[len("/api/v1/receipts/"):])
             if "/" not in rid and rid:
-                chk = self._pipe.verify_slr_receipt(rid)
+                at = qs.get("at", [None])[0]
+                chk = self._pipe.verify_slr_receipt(rid, at=at)
                 code = HTTPStatus.OK if chk["valid"] else HTTPStatus.CONFLICT
                 if chk["reason_code"] == "SLR_RECEIPT_NOT_FOUND":
                     code = HTTPStatus.NOT_FOUND

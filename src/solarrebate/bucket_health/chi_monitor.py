@@ -98,8 +98,10 @@ def slr_resolve_point_in_time_signals(
 ) -> Dict[str, TariffGuideResolvedSignal]:
     slr_latest: Dict[str, TariffGuideTelemetryPoint] = {}
     slr_late = set()
+    slr_exp_cnt: Dict[str, int] = {}
     for slr_obs in slr_readings:
         if slr_obs.slr_sampled_at <= slr_at and slr_obs.slr_arrived_at <= slr_at:
+            slr_exp_cnt[slr_obs.plan_id] = slr_exp_cnt.get(slr_obs.plan_id, 0) + max(0, slr_obs.slr_arm_impr)
             slr_prev = slr_latest.get(slr_obs.plan_id)
             if slr_prev is None or (slr_obs.slr_sampled_at, slr_obs.slr_arrived_at) >= (slr_prev.slr_sampled_at, slr_prev.slr_arrived_at):
                 slr_latest[slr_obs.plan_id] = slr_obs
@@ -136,5 +138,6 @@ def slr_resolve_point_in_time_signals(
             slr_schema_ver=slr_sv,
             slr_fb_reason=slr_fb,
             slr_decay=slr_dc,
+            slr_exposures=slr_exp_cnt.get(slr_iid, 0),
         )
     return slr_res

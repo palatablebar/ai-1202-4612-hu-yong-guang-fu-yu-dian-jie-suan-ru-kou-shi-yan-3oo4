@@ -15,6 +15,7 @@ class TariffGuideRankedEntry:
     slr_dec_reason: str
     slr_ood: bool = False
     slr_exp_arm: str = ""
+    slr_cold_start: bool = False
     slr_quote: str = ""
     slr_qstart: int = -1
     slr_qend: int = -1
@@ -35,6 +36,7 @@ class TariffGuideRankedEntry:
             },
             "decision_reason": self.slr_dec_reason,
             "ood_rejected": self.slr_ood,
+            "cold_start": self.slr_cold_start,
         }
         if self.slr_exp_arm:
             slr_out["assigned_arm"] = self.slr_exp_arm

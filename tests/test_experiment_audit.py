@@ -116,6 +116,34 @@ class TestTariffGuideAudit(unittest.TestCase):
         self.assertEqual(s1.slr_edition_digest, s2.slr_edition_digest)
         self.assertEqual(s1.slr_receipt_id, s2.slr_receipt_id)
 
+    def test_suspension_window_invalidates_receipt(self) -> None:
+        """TRAP-58: 停办规则窗口生效后，引用该方案的旧回执在核验入口被拒（世代未漂移）。"""
+        self.rest.set_slr_restriction(
+            {
+                "item_id": "SLR-1201",
+                "reason": "SUBSIDY_PROGRAM_DISCONTINUED",
+                "win_start": "2026-12-03T00:00:00Z",
+                "win_end": "2027-01-01T00:00:00Z",
+                "suspended": True,
+            },
+            "2026-12-02T08:00:00Z",
+        )
+        slip = self._issue_sample()
+        self.assertIn("SLR-1201", slip.slr_item_ids)
+
+        early = self.svc.verify_slr_receipt(slip.slr_receipt_id, slr_at="2026-12-02T23:00:00Z")
+        self.assertTrue(early.slr_valid)
+
+        chk = self.svc.verify_slr_receipt(slip.slr_receipt_id, slr_at="2026-12-04T00:00:00Z")
+        self.assertFalse(chk.slr_valid)
+        self.assertEqual(chk.slr_block_reason, "SLR_RECEIPT_PLAN_SUSPENDED")
+        self.assertIn("SLR-1201", chk.slr_suspended)
+        self.assertEqual(chk.slr_mismatched, ())
+        self.assertEqual(chk.slr_bound_ed, chk.slr_live_ed)
+
+        with self.assertRaises(TariffGuideStaleReceiptError):
+            self.svc.submit_slr_feedback(slip.slr_receipt_id, "late-confirm", "2026-12-04T00:30:00Z")
+
 
 if __name__ == "__main__":
     unittest.main()

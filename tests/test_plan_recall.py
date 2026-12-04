@@ -81,6 +81,21 @@ class TestTariffGuideRecall(unittest.TestCase):
         self.assertGreaterEqual(len(res.slr_hits), 1)
         self.assertIsInstance(res.serialize_slr_recall()["hits"][0]["matched_terms"], list)
 
+    def test_cross_county_hit_is_not_direct(self) -> None:
+        """目标县无可用方案时，异县电价命中须标记为放宽命中（tier1），不得算直达。"""
+        items = self.cat.list_slr_items()
+        parsed = self.lex.parse_slr_request("屋顶卖电核对 余电", "2026-12-02T10:00:00Z")
+        vis = self.rest.evaluate_slr_items(items, "2026-12-02T10:00:00Z", None)
+        res = self.svc.retrieve_slr_candidates(parsed, items, vis, "胶东农网")
+        self.assertGreaterEqual(len(res.slr_hits), 1)
+        self.assertEqual(res.slr_status, "SLR_RELAXED_OK")
+        self.assertEqual(res.slr_tier_used, 1)
+        self.assertIn("slr:tier1_cross_county_relaxed", res.slr_trace)
+        self.assertTrue(all(h.slr_tier == 1 for h in res.slr_hits))
+        direct = self.svc.retrieve_slr_candidates(parsed, items, vis, "鲁南农网")
+        self.assertEqual(direct.slr_status, "SLR_OK")
+        self.assertEqual(direct.slr_tier_used, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

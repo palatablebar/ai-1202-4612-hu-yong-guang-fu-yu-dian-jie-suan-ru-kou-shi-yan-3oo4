@@ -178,9 +178,9 @@ class RebateRouterPipeline:
         with self.slr_lock:
             return self.slr_ranker.reset_slr_breaker(at)
 
-    def verify_slr_receipt(self, receipt_id: str) -> Dict[str, Any]:
+    def verify_slr_receipt(self, receipt_id: str, at: Optional[str] = None) -> Dict[str, Any]:
         with self.slr_lock:
-            chk = self.slr_audit.verify_slr_receipt(receipt_id)
+            chk = self.slr_audit.verify_slr_receipt(receipt_id, slr_at=at)
             return chk.serialize_slr_check()
 
     def submit_slr_feedback(self, receipt_id: str, note: str, at: str) -> Dict[str, Any]:

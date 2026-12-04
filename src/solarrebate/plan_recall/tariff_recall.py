@@ -180,7 +180,8 @@ def slr_execute_recall(
     slr_rhits = _slr_dual_pass(slr_vis_items, slr_qterms, slr_tzone, slr_bscale, slr_sscale, slr_tier=0)
 
     if not slr_rhits and slr_tzone:
-        slr_rhits = _slr_dual_pass(slr_vis_items, slr_qterms, "", slr_bscale, slr_sscale, slr_tier=0)
+        slr_trc.append("slr:tier1_cross_county_relaxed")
+        slr_rhits = _slr_dual_pass(slr_vis_items, slr_qterms, "", slr_bscale, slr_sscale, slr_tier=1)
 
     if not slr_rhits:
         slr_trc.append("slr:zero_relevant_hits")

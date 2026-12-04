@@ -188,6 +188,38 @@ class TestTariffGuideEndToEnd(unittest.TestCase):
         st400, _ = self._http("POST", "/api/v1/catalog/stage", {"batch_id": "bad", "rows": "not-a-list"})
         self.assertEqual(st400, 400)
 
+    def test_http_receipt_rejected_after_suspension_takes_effect(self) -> None:
+        self._http(
+            "POST",
+            "/api/v1/restrictions",
+            {
+                "item_id": "SLR-1201",
+                "reason": "SUBSIDY_PROGRAM_DISCONTINUED",
+                "win_start": "2026-12-03T00:00:00Z",
+                "win_end": "2027-01-01T00:00:00Z",
+                "suspended": True,
+                "at": "2026-12-02T08:00:00Z",
+            },
+        )
+        st, qr = self._http("POST", "/api/v1/rebates", {'text': '屋顶卖电核对 余电', 'at': '2026-12-02T10:00:00Z', 'zone': '鲁南农网', 'subject_id': 'meter-7041'})
+        self.assertEqual(st, 200)
+        rid = qr["receipt"]["receipt_id"]
+        self.assertIn("SLR-1201", qr["receipt"]["item_ids"])
+
+        st_ok, v_ok = self._http("GET", f"/api/v1/receipts/{rid}?at=2026-12-02T23:00:00Z")
+        self.assertEqual(st_ok, 200)
+        self.assertTrue(v_ok["valid"])
+
+        st_bad, v_bad = self._http("GET", f"/api/v1/receipts/{rid}?at=2026-12-04T00:00:00Z")
+        self.assertEqual(st_bad, 409)
+        self.assertFalse(v_bad["valid"])
+        self.assertEqual(v_bad["reason_code"], "SLR_RECEIPT_PLAN_SUSPENDED")
+        self.assertIn("SLR-1201", v_bad["suspended_plan_ids"])
+
+        st_fb, fb = self._http("POST", f"/api/v1/receipts/{rid}/feedback", {"note": "late", "at": "2026-12-04T00:30:00Z"})
+        self.assertEqual(st_fb, 409)
+        self.assertEqual(fb["check"]["reason_code"], "SLR_RECEIPT_PLAN_SUSPENDED")
+
 
 if __name__ == "__main__":
     unittest.main()

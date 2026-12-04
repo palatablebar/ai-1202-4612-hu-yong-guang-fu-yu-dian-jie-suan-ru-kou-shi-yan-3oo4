@@ -50,6 +50,7 @@ class TariffGuideReceiptCheck:
     slr_mismatched: Tuple[str, ...] = field(default_factory=tuple)
     slr_bound_ed: Dict[str, int] = field(default_factory=dict)
     slr_live_ed: Dict[str, int] = field(default_factory=dict)
+    slr_suspended: Tuple[str, ...] = field(default_factory=tuple)
 
     def serialize_slr_check(self) -> Dict[str, Any]:
         return {
@@ -59,4 +60,5 @@ class TariffGuideReceiptCheck:
             "mismatched_slots": list(self.slr_mismatched),
             "bound_editions": dict(self.slr_bound_ed),
             "live_editions": dict(self.slr_live_ed),
+            "suspended_plan_ids": list(self.slr_suspended),
         }

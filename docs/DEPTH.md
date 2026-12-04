@@ -31,3 +31,7 @@
 | TRAP-50 | 监测实验分组流量配比偏斜（SRM）及异常失败率，超阈值立即触发护栏告警与熔断 | `src/solarrebate/bucket_health/chi_monitor.py` | `tests/test_bucket_health.py::TestTariffGuideTelemetry::test_srm_guardrail_breach_detection` |
 | TRAP-53 | 上游词典、目录、禁售或遥测任一变更均推进对应世代位并向回执与审计模块实时传播 | `src/solarrebate/experiment_audit/service.py` | `tests/test_experiment_audit.py::TestTariffGuideAudit::test_edition_vector_propagation` |
 | TRAP-54 | 脏查询、空白字符或过期凭据进入请求链时优雅退化并返回清晰可观测状态，不崩溃 | `src/solarrebate/grid_query/service.py` | `tests/test_grid_query.py::TestTariffGuideLexicon::test_dirty_query_graceful_degradation` |
+| TRAP-56 | 冷启动新页（无实测遥测或累计曝光不足）不得排在同县已验证方案之前，但保留在结果中继续累积曝光 | `src/solarrebate/traffic_splitter/layer_breaker.py` | `tests/test_traffic_splitter.py::TestTariffGuideRanker::test_cold_start_guard_demotes_unproven_new_page` |
+| TRAP-57 | 排序分纳入时间衰减后的实测结算错误率，同分按错误率升序，老页不得仅凭历史位次/基础分反超 | `src/solarrebate/traffic_splitter/layer_breaker.py` | `tests/test_traffic_splitter.py::TestTariffGuideRanker::test_historical_position_cannot_override_error_signal` |
+| TRAP-58 | 停办规则窗口生效即作废引用该方案的旧回执，核验与反馈入口按核验时刻拒收（世代未漂移亦失效） | `src/solarrebate/experiment_audit/service.py` | `tests/test_experiment_audit.py::TestTariffGuideAudit::test_suspension_window_invalidates_receipt` |
+| TRAP-59 | 目标县无可用方案时跨县放宽命中标记为 tier1 放宽结果（SLR_RELAXED_OK），不得算直达命中 | `src/solarrebate/plan_recall/tariff_recall.py` | `tests/test_plan_recall.py::TestTariffGuideRecall::test_cross_county_hit_is_not_direct` |

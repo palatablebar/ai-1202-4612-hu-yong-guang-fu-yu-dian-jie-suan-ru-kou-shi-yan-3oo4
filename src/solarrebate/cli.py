@@ -87,6 +87,7 @@ def build_slr_parser() -> argparse.ArgumentParser:
 
     p_verify = sub.add_parser("verify-receipt", help="校验历史回执是否仍然有效")
     p_verify.add_argument("--receipt-id", required=True, help="回执编号")
+    p_verify.add_argument("--at", default=None, help="核验时间戳（ISO-8601 UTC，默认当前时间）")
 
     p_fb = sub.add_parser("feedback", help="提交绑定回执的确认反馈")
     p_fb.add_argument("--receipt-id", required=True, help="回执编号")
@@ -208,7 +209,7 @@ def run_slr_cli(argv: Optional[Sequence[str]] = None) -> int:
             return 0
 
         if ns.command == "verify-receipt":
-            chk = pipe.verify_slr_receipt(ns.receipt_id)
+            chk = pipe.verify_slr_receipt(ns.receipt_id, at=ns.at)
             _print_slr_json(chk)
             return 0 if chk["valid"] else 2
 
